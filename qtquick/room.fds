@@ -1,0 +1,12 @@
+&HEAD CHID='room', TITLE='Room preview' /
+&MESH IJK=60,40,30, XB=0,6,0,4,0,3 /
+
+&SURF ID='brick', RGB=210,98,62 /
+&OBST XB=1,3,1,2,0,1.2, SURF_ID='brick' /
+&OBST XB=4,5,0.5,2.5,0,2, COLOR='STEEL BLUE' /
+
+&VENT XB=0,0,1,3,0,2, SURF_ID='OPEN' /
+&HOLE XB=4,5,1,2,0,1.6 /
+&DEVC ID='A/!B', XYZ=2,1.5,2.5,
+      QUANTITY='TEMPERATURE' /
+&TAIL /

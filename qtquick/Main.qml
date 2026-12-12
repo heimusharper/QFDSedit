@@ -5,9 +5,9 @@ import QtCore
 
 ApplicationWindow {
     id: window
-    width: 920
+    width: 1220
     height: 640
-    minimumWidth: 420
+    minimumWidth: 640
     minimumHeight: 300
     visible: true
     readonly property var doc: view.model
@@ -89,9 +89,18 @@ ApplicationWindow {
         }
     }
 
-    MainView {
-        id: view
+    SplitView {
         anchors.fill: parent
+        MainView {
+            id: view
+            SplitView.preferredWidth: window.width * 0.48
+            SplitView.minimumWidth: 260
+        }
+        Preview {
+            SplitView.fillWidth: true
+            SplitView.minimumWidth: 290
+            document: view.document
+        }
     }
     Connections {
         target: view.model
