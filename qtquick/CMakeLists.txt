@@ -4,7 +4,7 @@ project(FDSEdit VERSION 0.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Quick)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Quick Quick3D Concurrent)
 
 qt_standard_project_setup(REQUIRES 6.5)
 
@@ -17,8 +17,11 @@ qt_add_qml_module(appFDSEdit
     VERSION 1.0
     QML_FILES
         Main.qml
-        SOURCES fdsroot.h fdsroot.cpp fdshighlighter.h fdshighlighter.cpp
-        QML_FILES MainView.qml
+        MainView.qml
+        Preview.qml
+    SOURCES
+        fdsroot.h fdsroot.cpp fdshighlighter.h fdshighlighter.cpp
+        fdsscene.cpp fdsscene.h
 )
 
 # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.
@@ -33,7 +36,7 @@ set_target_properties(appFDSEdit PROPERTIES
 )
 
 target_link_libraries(appFDSEdit
-    PRIVATE Qt6::Quick
+    PRIVATE Qt6::Quick Qt6::Quick3D Qt6::Concurrent
 )
 
 include(GNUInstallDirs)
@@ -42,3 +45,11 @@ install(TARGETS appFDSEdit
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
+
+option(FDSEDIT_BUILD_TESTS "Build scene parser tests" OFF)
+if(FDSEDIT_BUILD_TESTS)
+    enable_testing()
+    add_executable(scene_test scene_test.cpp fdsscene.cpp fdsscene.h)
+    target_link_libraries(scene_test PRIVATE Qt6::Quick Qt6::Concurrent)
+    add_test(NAME scene_geometry COMMAND scene_test)
+endif()

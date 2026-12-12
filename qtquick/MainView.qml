@@ -5,6 +5,7 @@ import FDSEdit
 ScrollView {
     id: view
     property alias model: model
+    property alias document: editor.textDocument
     clip: true
     background: Rectangle { color: "#fafbfd" }
 
