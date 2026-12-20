@@ -1,0 +1,10 @@
+&HEAD CHID='diagnostics', TITLE='Editor checks - intentional warnings' /
+! Demonstration only. Use F9 to inspect each warning.
+&MESH IJK=40,30,20, XB=0,8,0,6,0,4 /
+&SURF ID='Brick', RGB=173,102,72, MATL_ID='Missing material' /
+&SURF ID='Brick', RGB=157,93,76 /
+&OBST ID='Base', XB=0,8,0,6,0,0.2, SURF_ID='Brick' /
+&OBST ID='Partition', XB=2,2.4,1,5,0.2,3, SURF_ID='Brik' /
+&OBST ID='East wall', XB=7.6,8.4,0,6,0.2,3 /
+&DEVC ID='Probe', XYZ=4,3,2, PROP_ID='Missing probe' /
+&TAIL /

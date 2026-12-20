@@ -1,5 +1,8 @@
 #include "fdshighlighter.h"
 #include <QRegularExpression>
+#include <QTextDocument>
+
+FDSHighlighter::FDSHighlighter(QTextDocument *doc): QSyntaxHighlighter(doc) {}
 
 void FDSHighlighter::highlightBlock(const QString &text)
 {
@@ -7,7 +10,7 @@ void FDSHighlighter::highlightBlock(const QString &text)
     static const QRegularExpression token(
         R"fds((&[A-Z][A-Z0-9_]*)|('(?:[^']|'')*'?|"(?:[^"]|"")*"?)|(!.*)|(/)|(\b[A-Z_]\w*(?=\s*(?:\([^)]*\)\s*)?=))|(\.(?:TRUE|FALSE|T|F)\.|\b(?:TRUE|FALSE|T|F)\b)|((?<![\w.])[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[ED][+-]?\d+)?(?![\w.])))fds",
         QRegularExpression::CaseInsensitiveOption);
-    const QColor comment("#607568");
+    const QColor comment(dark?"#90b99d":"#607568");
     bool inside = previousBlockState() == 1;
     int start = 0;
     auto matches = token.globalMatch(text);
@@ -30,16 +33,16 @@ void FDSHighlighter::highlightBlock(const QString &text)
         switch (group) {
         case 1:
         case 4:
-            setFormat(pos, len, QColor("#7434aa"));
+            setFormat(pos, len, QColor(dark?"#d8a2ff":"#7434aa"));
             if (group == 4) {
                 inside = false;
                 start = pos + len;
             }
             break;
-        case 2: setFormat(pos, len, QColor("#087244")); break;
-        case 5: setFormat(pos, len, QColor("#005bad")); break;
-        case 6: setFormat(pos, len, QColor("#ae245d")); break;
-        case 7: setFormat(pos, len, QColor("#a34409")); break;
+        case 2: setFormat(pos, len, QColor(dark?"#85e5ac":"#087244")); break;
+        case 5: setFormat(pos, len, QColor(dark?"#73befc":"#005bad")); break;
+        case 6: setFormat(pos, len, QColor(dark?"#fa88c1":"#ae245d")); break;
+        case 7: setFormat(pos, len, QColor(dark?"#ffac75":"#a34409")); break;
         }
     }
     if (!inside)

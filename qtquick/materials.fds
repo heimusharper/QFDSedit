@@ -1,0 +1,14 @@
+&HEAD CHID='materials', TITLE='Material and surface editor example' /
+! Synthetic values for editing practice only. No validated fire scenario.
+&MESH IJK=40,30,20, XB=0,8,0,6,0,4 /
+&MATL ID='Demo panel', DENSITY=650., CONDUCTIVITY=0.15,
+      SPECIFIC_HEAT=1.5, EMISSIVITY=0.85 /
+&SURF ID='Panel', RGB=177,132,88, MATL_ID='Demo panel', THICKNESS=0.02 /
+&SURF ID='Demo fire', RGB=245,93,42, HRRPUA=100., RAMP_Q='Rise' /
+&RAMP ID='Rise', T=0., F=0. /
+&RAMP ID='Rise', T=10., F=1. /
+&OBST ID='Base', XB=0,8,0,6,0,0.2, SURF_ID='Panel' /
+&OBST ID='Divider', XB=4,4.2,1,5,0.2,3, SURF_ID='Panel' /
+! Select the VENT below and press Ctrl+M.
+&VENT ID='Example burner', XB=1,2,2,3,0.2,0.2, SURF_ID='Demo fire' /
+&TAIL /

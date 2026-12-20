@@ -1,0 +1,29 @@
+&HEAD CHID='levels', TITLE='Two levels - editor preview' /
+! Geometry preview example. No simulation results.
+&MESH IJK=72,48,36, XB=0,12,0,8,0,6 /
+
+&SURF ID='ExtWall', RGB=74,185,203, TRANSPARENCY=0.50 /
+&SURF ID='Roof', RGB=115,168,200, TRANSPARENCY=0.25 /
+&SURF ID='Burner', RGB=239,94,58, HRRPUA=100 /
+
+&OBST ID='Floor1_0', XB=0,12,0,8,0,0.2 /
+&OBST ID='Floor2_0', XB=0,12,0,8,3,3.2 /
+&OBST ID='RoofMain', SURF_ID='Roof', XB=0,12,0,8,5.8,6 /
+
+&OBST ID='WallExt_0', SURF_ID='ExtWall', XB=0,0.2,0,8,0.2,5.8 /
+&OBST ID='WallExt_1', SURF_ID='ExtWall', XB=11.8,12,0,8,0.2,5.8 /
+&OBST ID='WallExt_2', SURF_ID='ExtWall', XB=0.2,11.8,0,0.2,0.2,5.8 /
+&OBST ID='WallExt_3', SURF_ID='ExtWall', XB=0.2,11.8,7.8,8,0.2,5.8 /
+&HOLE ID='Entry', XB=5,7,0,0.2,0.2,2.4 /
+
+&OBST ID='Hall_0', XB=4,4.2,0.2,7.8,0.2,3 /
+&OBST ID='Hall_1', XB=7.8,8,0.2,7.8,0.2,3 /
+&HOLE ID='Door_0', XB=4,4.2,2,3.2,0.2,2.4 /
+&HOLE ID='Door_1', XB=7.8,8,5,6.2,0.2,2.4 /
+&OBST ID='Studio_0', XB=0.2,11.8,4,4.2,3.2,5.8 /
+&HOLE ID='Door_2', XB=5,7,4,4.2,3.2,5.4 /
+
+&VENT ID='Burner1', SURF_ID='Burner', XB=1,2,5,6,0.2,0.2 /
+&DEVC ID='Exit_0', XYZ=6,1,1.8, QUANTITY='VISIBILITY' /
+&DEVC ID='Exit_1', XYZ=6,3,4.8, QUANTITY='VISIBILITY' /
+&TAIL /
