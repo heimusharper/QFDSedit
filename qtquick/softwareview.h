@@ -1,17 +1,19 @@
 #pragma once
+#include <QImage>
 #include <QQuickPaintedItem>
 #include <QVector3D>
 #include <QVariantMap>
 #include <array>
 #include <vector>
 
-// The software backend runs on the GUI thread. Keep the last sorted frame
+// The software backend runs on the GUI thread. Keep the last depth-tested frame
 // for picking, so selecting an object follows the same order as painting.
 class SoftwareView : public QQuickPaintedItem
 {
     Q_OBJECT
     QML_ELEMENT
     Q_PROPERTY(QVariantMap groups MEMBER groups NOTIFY groupsChanged FINAL)
+    Q_PROPERTY(QVariantList clipRange MEMBER clipRange NOTIFY cameraChanged FINAL)
     Q_PROPERTY(int layerMask MEMBER layerMask NOTIFY cameraChanged FINAL)
     Q_PROPERTY(int cursor MEMBER cursor NOTIFY selectionChanged FINAL)
     Q_PROPERTY(QVariantMap checks MEMBER checks NOTIFY selectionChanged FINAL)
@@ -34,21 +36,18 @@ private:
         QVector3D pos, half;
         QColor tint;
         int layer, start, end;
+        float low, high;
         QVariantMap source;
         std::array<QColor,3> colors;
     };
-    struct Face {
-        std::array<QPointF,4> points;
-        double depth;
-        int part, side;
-    };
+    QVariantList clipRange;
+    QImage frame;
+    std::vector<int> hits;
     QVariantMap groups, checks;
     QVector3D target;
-    double pitch=0, yaw=0, zoom=1, radius=0;
+    double pitch=0, yaw=0, zoom=1;
     int layerMask=31, cursor=-1;
     std::vector<Part> parts;
-    std::vector<Face> faces;
-    std::vector<int> order;
     QSizeF lastSize;
     bool dirty=true;
     void rebuild();

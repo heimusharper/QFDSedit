@@ -4,7 +4,7 @@
 #include <cmath>
 
 QVariantMap Fds::section(const QVariantMap &scene, double low, double high,
-                         bool roof, bool exterior, bool grid)
+                         bool roof, bool exterior, bool grid, bool splitAlpha)
 {
     const QVector3D center = scene.value("center").value<QVector3D>();
     const float factor = scene.value("factor").toFloat();
@@ -30,7 +30,10 @@ QVariantMap Fds::section(const QVariantMap &scene, double low, double high,
                 p["scale"] = scale;
             }
         }
-        const auto key = p.value("sphere").toBool() ? QStringLiteral("POINT") : p.value("kind").toString();
+        auto key = p.value("sphere").toBool() ? QStringLiteral("POINT") : p.value("kind").toString();
+        // An instanced transparent batch does not write opaque depth.
+        if (splitAlpha && p.value("tint").value<QColor>().alphaF() < 1.f)
+            key += QStringLiteral("_ALPHA");
         layers[key].append(p);
     }
     // XY grid at the cut plane, with a bounded number of bars for dense meshes.

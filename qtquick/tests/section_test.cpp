@@ -34,5 +34,10 @@ int main()
     const auto hidden = Fds::section(scene, -1, 7, false, false, false);
     CHECK(hidden["OBST"].toList().size() == 2);
     CHECK(hidden["POINT"].toList().size() == 1 && !hidden.contains("GRID"));
+    const auto split = Fds::section(scene, -1, 7, true, true, false, true);
+    CHECK(split["OBST"].toList().size() == 3);
+    const auto alpha = split["OBST_ALPHA"].toList();
+    CHECK(alpha.size() == 1 && alpha.first().toMap()["start"] == wall["start"]);
+    CHECK(!split.contains("VENT_ALPHA"));
     return 0;
 }

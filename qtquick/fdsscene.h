@@ -16,7 +16,7 @@ public:
     bool current() const { return m_publishedRevision == m_revision; }
     explicit FdsScene(QObject *parent = nullptr);
     Q_INVOKABLE QVariantMap intersections(double tolerance) const;
-    Q_INVOKABLE QVariantMap section(double low, double high, bool roof, bool exterior, bool grid) const;
+    Q_INVOKABLE QVariantMap section(double low, double high, bool roof, bool exterior, bool grid, bool splitAlpha) const;
     Q_INVOKABLE void retranslate() { ++m_revision; refresh(); }
     Q_INVOKABLE void attach(QQuickTextDocument *document);
     QVariantMap scene() const { return m_scene; }

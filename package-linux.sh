@@ -6,7 +6,7 @@ build=${BUILD_DIR:-build-preview}
 cmake -S qtquick -B "$build" -DCMAKE_BUILD_TYPE=Release -DFDSEDIT_BUILD_GUI=ON -DFDSEDIT_BUILD_TESTS=ON
 cmake --build "$build" --parallel 4
 (cd "$build" && ctest --output-on-failure)
-name=QFDSedit-0.15-preview-linux-x86_64
+name=QFDSedit-0.16-preview-linux-x86_64
 stage=$(mktemp -d "$build/package.XXXXXX")
 mkdir "$stage/$name"
 dest="$stage/$name"

@@ -56,9 +56,9 @@ void FdsScene::refresh()
     }
 }
 
-QVariantMap FdsScene::section(double low, double high, bool roof, bool exterior, bool grid) const
+QVariantMap FdsScene::section(double low, double high, bool roof, bool exterior, bool grid, bool splitAlpha) const
 {
-    return Fds::section(m_scene, low, high, roof, exterior, grid);
+    return Fds::section(m_scene, low, high, roof, exterior, grid, splitAlpha);
 }
 
 QVariantMap FdsScene::intersections(double tolerance) const

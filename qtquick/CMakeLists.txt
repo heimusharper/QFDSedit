@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(FDSEdit VERSION 0.15 LANGUAGES CXX)
+project(FDSEdit VERSION 0.16 LANGUAGES CXX)
 
 option(FDSEDIT_BUILD_GUI "Build the Qt Quick 3D editor" ON)
 option(FDSEDIT_BUILD_TESTS "Build parser and scene tests" ON)
@@ -59,14 +59,14 @@ qt_add_qml_module(appFDSEdit
         ViewTools.qml
         ResizeBox.qml
         Intersections.qml
-        Batch.qml
+        Batch.qml SectionCache.qml
         Objects.qml
         CoordinateDialog.qml
         ObjectAction.qml
     SOURCES
         fdsroot.h fdsroot.cpp fdshighlighter.h fdshighlighter.cpp
         fdsscene.cpp fdsscene.h
-        softwareview.cpp softwareview.h
+        softwareview.cpp softwareview.h raster.h
 )
 
 # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.
@@ -92,7 +92,7 @@ install(TARGETS appFDSEdit
 )
 
 if(FDSEDIT_BUILD_TESTS AND NOT CMAKE_CROSSCOMPILING)
-    add_executable(software_test tests/software_test.cpp softwareview.cpp softwareview.h)
+    add_executable(software_test tests/software_test.cpp softwareview.cpp softwareview.h raster.h)
     target_include_directories(software_test PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(software_test PRIVATE Qt6::Quick)
     add_test(NAME software_test COMMAND software_test)
@@ -103,7 +103,8 @@ if(FDSEDIT_BUILD_TESTS AND NOT CMAKE_CROSSCOMPILING)
     find_program(qml_test_runner NAMES qmltestrunner6 qmltestrunner HINTS "${qt_bin}" NO_DEFAULT_PATH)
     if(qml_test_runner)
         add_test(NAME resize_test COMMAND "${qml_test_runner}" -input "${CMAKE_CURRENT_SOURCE_DIR}/tests/tst_resize.qml")
-        set_tests_properties(resize_test PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")
+        add_test(NAME batch_test COMMAND "${qml_test_runner}" -input "${CMAKE_CURRENT_SOURCE_DIR}/tests/tst_batch.qml")
+        set_tests_properties(resize_test batch_test PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")
     endif()
 endif()
 

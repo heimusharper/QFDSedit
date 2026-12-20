@@ -51,7 +51,7 @@ Model {
     }
     function rebuild() {
         const next = listFactory.createObject(batch)
-        const alpha = items.some(item => item.tint.a < 1)
+        const alpha = items.length > 0 && items[0].tint.a < 1
         next.hasTransparency = alpha
         next.depthSortingEnabled = alpha
         for (const part of items) {

@@ -20,8 +20,7 @@ Rectangle {
         yaw=s.yaw; pitch=s.pitch; zoom=s.zoom
         target=Qt.vector3d(s.x,s.y,s.z)
         layerMask=s.layerMask; roof=s.roof; exterior=s.exterior; grid=s.grid
-        cutLow=s.low==="" ? -Infinity : Number(s.low)
-        cutHigh=s.high==="" ? Infinity : Number(s.high)
+        cuts = [s.low==="" ? -Infinity : Number(s.low), s.high==="" ? Infinity : Number(s.high)]
         floorBox.currentIndex=isFinite(cutLow) || isFinite(cutHigh) ? -1 : 0
     }
     required property var document
@@ -128,14 +127,38 @@ Rectangle {
     readonly property var meshes: parser.scene.meshes || []
     readonly property real minZ: parser.scene.minZ ?? 0
     readonly property real maxZ: parser.scene.maxZ ?? 0
-    property real cutLow: -Infinity
-    property real cutHigh: Infinity
-    readonly property real lower: Math.max(minZ, Math.min(maxZ, cutLow))
-    readonly property real upper: Math.min(maxZ, Math.max(lower, cutHigh))
+    property var cuts: [-Infinity, Infinity]
+    readonly property real cutLow: cuts[0]
+    readonly property real cutHigh: cuts[1]
+    readonly property var slice: {
+        const lo = Math.max(minZ, Math.min(maxZ, cuts[0]))
+        return [lo, Math.min(maxZ, Math.max(lo, cuts[1]))]
+    }
+    readonly property real lower: slice[0]
+    readonly property real upper: slice[1]
+    readonly property bool software: GraphicsInfo.api === GraphicsInfo.Software
+    readonly property bool directSlice: software && !grid && !inspectedPair
+    // A replacement scene discards the old keys, even when bounds match.
+    readonly property var sections: parser.scene.parts ? [] : null
+    readonly property var section: {
+        if (!sections) return {layers: {}}
+        const bounds = directSlice ? [minZ, maxZ] : slice
+        const split = !software && !inspectedPair
+        const key = [bounds[0], bounds[1], roof, exterior, grid, split].join("/")
+        const index = sections.findIndex(row => row.key === key)
+        if (index >= 0) {
+            const row = sections.splice(index, 1)[0]
+            sections.unshift(row)
+            return row
+        }
+        const layers = parser.section(bounds[0], bounds[1], roof, exterior, grid, split)
+        const row = {key, layers}
+        sections.unshift(row)
+        if (sections.length > 5) sections.pop()
+        return row
+    }
     readonly property var groups: {
-        const scene = parser.scene
-        if (!scene.parts) return ({})
-        const layers = parser.section(lower, upper, roof, exterior, grid)
+        const layers = section.layers
         if (!inspectedPair) return layers
         return {OBST: (layers.OBST || []).filter(p => inspectedPair.includes(p.start))}
     }
@@ -151,8 +174,7 @@ Rectangle {
         trackedStart = -1
         marked = -1
         const f = levels[i]
-        cutLow = f ? f.low : -Infinity
-        cutHigh = f ? f.high : Infinity
+        cuts = f ? [f.low, f.high] : [-Infinity, Infinity]
         floorBox.currentIndex = i + 1
         target = Qt.vector3d(0,0,0)
         if (f)
@@ -174,8 +196,7 @@ Rectangle {
         }
         if (o.fire || o.kind === "DEVC") {
             target = Qt.vector3d(o.target.x, o.target.z, -o.target.y)
-            cutLow = Math.max(minZ, o.low - 1.0)
-            cutHigh = Math.min(maxZ, o.high + 0.15)
+            cuts = [Math.max(minZ, o.low - 1.0), Math.min(maxZ, o.high + 0.15)]
             floorBox.currentIndex = -1
             marked = o.start
         } else if (o.high < lower || o.low > upper) {
@@ -206,8 +227,7 @@ Rectangle {
             // Expose the target below any overlapping roof or upper storey.
             yaw = 0
             pitch = -90
-            cutLow = Math.max(minZ, o.low - 1.0)
-            cutHigh = Math.min(maxZ, o.high + 0.15)
+            cuts = [Math.max(minZ, o.low - 1.0), Math.min(maxZ, o.high + 0.15)]
             floorBox.currentIndex = -1
             zoom = 4
         }
@@ -240,7 +260,9 @@ Rectangle {
     SoftwareView {
         id: fallback
         anchors.fill: viewport
-        visible: GraphicsInfo.api === GraphicsInfo.Software
+        visible: pane.software
+        clipRange: pane.directSlice && (pane.lower > pane.minZ || pane.upper < pane.maxZ)
+                   ? [pane.lower, pane.upper, parser.scene.center.z, parser.scene.factor] : []
         groups: visible ? pane.groups : ({})
         layerMask: pane.layerMask
         cursor: pane.cursor
@@ -271,7 +293,7 @@ Rectangle {
                     OrthographicCamera {
                         id: overhead
                         z: 490
-                        horizontalMagnification: Math.min(viewport.width, viewport.height) * pane.zoom / 340
+                        horizontalMagnification: Math.max(1, Math.min(viewport.width, viewport.height)) * pane.zoom / 340
                         verticalMagnification: horizontalMagnification
                     }
                     PerspectiveCamera {
@@ -292,18 +314,11 @@ Rectangle {
                 eulerRotation: Qt.vector3d(-20, 130, 0)
                 brightness: 0.48
             }
-            Repeater3D {
-                model: ["MESH", "OBST", "VENT", "HOLE", "DEVC", "POINT", "GRID"]
-                delegate: Batch {
-                    required property string modelData
-                    cursor: pane.cursor
-                    checks: pane.displayChecks
-                    source: modelData === "POINT" ? "#Sphere" : "#Cube"
-                    items: pane.groups[modelData] || []
-                    pickable: visible && modelData !== "GRID"
-                    required property int index
-                    visible: items.length > 0 && (index === 6 || (pane.layerMask & (1 << Math.min(index, 4))) !== 0)
-                }
+            SectionCache {
+                section: pane.inspectedPair ? {layers: pane.groups} : pane.section
+                cursor: pane.cursor
+                checks: pane.displayChecks
+                layerMask: pane.layerMask
             }
         }
     }
@@ -412,13 +427,13 @@ Rectangle {
             first.onMoved: {
                 pane.trackedStart = -1
                 pane.marked = -1
-                pane.cutLow = first.value
+                pane.cuts = [first.value, pane.cutHigh]
                 floorBox.currentIndex = -1
             }
             second.onMoved: {
                 pane.trackedStart = -1
                 pane.marked = -1
-                pane.cutHigh = second.value
+                pane.cuts = [pane.cutLow, second.value]
                 floorBox.currentIndex = -1
             }
         }
